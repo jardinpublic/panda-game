@@ -11,7 +11,8 @@ import { person, head, madras, rrect, circle, ellipse, vgrad, text, OUTFITS, PAL
 import { handOf } from './lighter.js';
 
 const DOG = 1.3; // Panda on all fours, drawn bigger
-const REAR = 58; // from his middle to his back leg (the one that lifts)
+const REAR = 58;
+const HEAD = { x: 46, y: -74 }; // head centre, before the DOG scale // from his middle to his back leg (the one that lifts)
 
 /** Tuning (speeds in units per second). */
 const TUNE = {
@@ -164,13 +165,14 @@ export default {
         circle(c, ax + 4 + sw * 6, -4, 6, o.skin);
       }
       // Collar and head, tongue out
-      rrect(c, 34, -74, 10, 26, 4);
+      // (the head sits on his shoulders, chin over the collar, like person() does)
+      rrect(c, 24, -72, 10, 26, 4);
       c.fillStyle = PAL.hibiscus;
       c.fill();
-      circle(c, 44, -54, 3.5, '#ffd166');
+      circle(c, 32, -52, 3.5, '#ffd166');
       const pant = walking || s.phase === 'walk' ? Math.sin(t * 18) * 2 : 0;
-      ellipse(c, 70, -50 + pant, 6, 10, '#ff7a93');
-      head(c, 'panda', 62, -84, 66, { rot: 0.18 });
+      head(c, 'panda', HEAD.x, HEAD.y, 66, { rot: 0.12 });
+      ellipse(c, HEAD.x + 3, HEAD.y + 23 + pant, 4, 7, '#ff7a93'); // tongue out, from his mouth
       c.restore();
     }
 
@@ -409,7 +411,7 @@ export default {
         const mT = s.walkT * 0.6 + s.t * 0.2;
         person(c, 'mamar', s.mamarX, mFeet, MAMAR, mPose, mT, { flip: mFlip });
         const hand = handOf('mamar', s.mamarX, mFeet, MAMAR, mPose, mT, mFlip);
-        const collar = [s.x + s.dir * 38 * DOG, ground - 62 * DOG];
+        const collar = [s.x + s.dir * 29 * DOG, ground - 60 * DOG];
         const lift = s.phase === 'lift' ? Math.min(1, s.pt / TUNE.lifting) : s.phase === 'done' ? 1 : 0;
         // The puddle and the stream (cartoon, discreet)
         if (s.phase === 'done' && s.result) {
