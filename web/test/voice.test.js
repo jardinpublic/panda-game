@@ -65,7 +65,16 @@ describe('Hoho voice', () => {
     expect(played).toEqual(['cuite']);
   });
 
+  it('plays Mamar’s recorded lines in his three games', () => {
+    expect(clipFor('Allez Panda, saute tout de suite dans eul’ cerceau en feu !')).toBe('cerceau');
+    expect(clipFor('Come on Panda, jump in the flaming hoop right now!')).toBe('cerceau');
+    expect(clipFor('Bon allez toutou, y’est l’heure de faire la pisse !')).toBe('toutou');
+    expect(clipFor('Right, come on doggy, it’s wee-wee time!')).toBe('toutou');
+    expect(clipFor('T’inquiète pas Cous, nous on bosse !')).toBe('bosse');
+    expect(clipFor('Don’t worry Cous, we’re working!')).toBe('bosse');
+  });
+
   it('has the recorded clips in the game files', () => {
-    for (const url of [...CLIPS.hoho, ...CLIPS.cuite]) expect(existsSync(fileURLToPath(new URL('../public/' + url, import.meta.url)))).toBe(true);
+    for (const url of Object.values(CLIPS).flat()) expect(existsSync(fileURLToPath(new URL('../public/' + url, import.meta.url)))).toBe(true);
   });
 });

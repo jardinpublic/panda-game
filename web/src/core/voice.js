@@ -4,6 +4,8 @@
  * (voices/panda/hoho-*.wav) for any line with "Hoho" in it, and "Hoho bah la
  * merguez est bien cuite là" (voices/panda/merguez-cuite.wav, Romain doing
  * Panda) for any line about the merguez being well cooked, in every game.
+ * Mamar's own lines (voices/mamar/): the flaming hoop, the doggy walk and
+ * "T'inquiète pas Cous, nous on bosse", in their marathon games.
  *
  *   heard(text)        // call wherever a line is drawn or shown, even every frame:
  *                      // it plays once when the line appears, not while it stays
@@ -16,7 +18,17 @@
 export const CLIPS = {
   hoho: ['voices/panda/hoho-1.wav'],
   cuite: ['voices/panda/merguez-cuite.wav'],
+  cerceau: ['voices/mamar/cerceau.wav'],
+  toutou: ['voices/mamar/toutou.wav'],
+  bosse: ['voices/mamar/bosse.wav'],
 };
+
+/** Whole lines recorded by the gang: the clip plays when a line like it shows (French or English). */
+export const LINES = [
+  { clip: 'cerceau', test: /cerceau en feu|flaming hoop/i },
+  { clip: 'toutou', test: /allez toutou|come on,? doggy/i },
+  { clip: 'bosse', test: /nous on bosse|we['’]re working/i },
+];
 
 /** Does this line say the merguez is well cooked ("bien cuite" / "well done")? */
 export function hasCuite(text) {
@@ -26,6 +38,7 @@ export function hasCuite(text) {
 /** Which recorded clip a line calls for: the longer catchphrase first, then "Hoho". */
 export function clipFor(text) {
   if (hasCuite(text)) return 'cuite';
+  for (const line of LINES) if (line.test.test(String(text || ''))) return line.clip;
   if (hasHoho(text)) return 'hoho';
   return null;
 }
