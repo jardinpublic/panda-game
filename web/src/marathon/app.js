@@ -16,6 +16,7 @@ import { PAL, CAST_IDS } from './art.js';
 import { sfx, unlock, startGroove, setGroove, stopGroove, setMuted, isMuted } from './sound.js';
 import { loadMeta, saveMeta, onMetaChanged, askPersist, refillMissions, applyRun, applyPinball, applySpx, applyMerguez, dropOldRecords, buy, HEROES, HATS } from './meta.js';
 import { t, locale, toggleLocale } from '../core/i18n.js';
+import { sayClip } from '../core/voice.js';
 import { installMode } from './install.js';
 import { WEAPON_OF as GM_WEAPON_OF } from '../merguez/rules.js';
 import { WEAPON_NAMES as GM_WEAPON_NAMES } from '../merguez/names.js';
@@ -126,6 +127,8 @@ canvas.addEventListener('pointerdown', (e) => {
   }
   const [x, y] = toLogical(e);
   if (isExtra()) return;
+  // Tap Panda on the home page: his lip noise
+  if (A.screen === 'home' && A.meta.hero === 'panda' && Math.abs(x - 200) < 80 && y > homeHeroFeet() - 230 && y < homeHeroFeet()) sayClip('babine');
   Object.assign(touch, { id: e.pointerId, x0: x, y0: y, t0: performance.now(), swiped: false });
   if (A.screen === 'run' && A.run && (A.run.phase === 'intro' || A.run.phase === 'result' || A.run.phase === 'outcome')) skipPhase();
   else micro()?.input('press', x, y);
@@ -369,6 +372,8 @@ function gameOver() {
     sfx.best();
     A.fx.burst(200, A.H * 0.3, { kind: 'petal', n: 30, speed: 320 });
   } else sfx.over();
+  // Panda does not care: his lip noise
+  if (A.meta.hero === 'panda') sayClip('babine');
   renderUI();
 }
 
@@ -1412,6 +1417,8 @@ function renderHome() {
   sideGame(games, 'm-game-pb', t('pb.play'), A.meta.pinball.best, startPinball);
   sideGame(games, 'm-game-spx', t('spx.play'), A.meta.spx.best, startSpxRide);
   sideGame(games, 'm-game-gm', t('gm.play'), A.meta.merguez.best, openMerguezPicker);
+  const rap = el('button', 'm-rap', games, `🎤 ${t('m.rap_title')}`);
+  rap.onclick = openRap;
   const row = el('div', 'm-row', ui);
   const missions = el('button', 'm-btn m-ghost', row, `🎯 ${t('m.missions')}`);
   missions.onclick = () => openMissions();
@@ -1583,6 +1590,62 @@ function sheet(title) {
   close.onclick = done;
   back.onclick = done;
   return panel;
+}
+
+/** The jukebox: Panda's rap « Y'est l'Panda », to play or to take away as an MP3. */
+function openRap() {
+  sfx.click();
+  stopGroove();
+  const url = `${import.meta.env.BASE_URL}music/yest-l-panda.mp3`;
+  const song = new Audio(url);
+  song.preload = 'auto';
+  song.muted = isMuted();
+  const panel = sheet(`🎤 ${t('m.rap_title')}`);
+  el('p', 'm-rap-sub', panel, t('m.rap_sub'));
+  const tape = el('div', 'm-tape', panel);
+  el('span', 'm-tape-reel', tape);
+  el('span', 'm-tape-label', tape, 'Y’EST L’PANDA');
+  el('span', 'm-tape-reel', tape);
+  const bar = el('button', 'm-rap-bar', panel);
+  bar.setAttribute('aria-label', t('m.rap_seek'));
+  const fill = el('span', 'm-rap-fill', bar);
+  const toggle = el('button', 'm-btn m-play m-rap-play', panel, `▶ ${t('m.rap_play')}`);
+  const show = () => {
+    toggle.textContent = song.paused ? `▶ ${t('m.rap_play')}` : `❚❚ ${t('m.rap_pause')}`;
+    tape.classList.toggle('on', !song.paused);
+  };
+  toggle.onclick = () => {
+    unlock();
+    if (song.paused) song.play().catch(() => toast(t('m.rap_error')));
+    else song.pause();
+  };
+  bar.onclick = (e) => {
+    if (!song.duration) return;
+    const box = bar.getBoundingClientRect();
+    song.currentTime = song.duration * Math.max(0, Math.min(1, (e.clientX - box.left) / box.width));
+  };
+  song.onplay = show;
+  song.onpause = show;
+  song.onended = show;
+  song.ontimeupdate = () => {
+    fill.style.width = `${song.duration ? (100 * song.currentTime) / song.duration : 0}%`;
+  };
+  const get = el('a', 'm-btn m-ghost m-dark m-rap-get', panel, `⬇ ${t('m.rap_get')}`);
+  get.href = url;
+  get.download = 'Y-est-l-Panda.mp3';
+  const stop = () => {
+    song.pause();
+    song.removeAttribute('src');
+    song.load();
+    document.removeEventListener('visibilitychange', away);
+    startGroove(88, 0.25);
+  };
+  const away = () => {
+    if (document.hidden) song.pause();
+  };
+  document.addEventListener('visibilitychange', away);
+  panel.querySelector('.m-close').addEventListener('click', stop, { capture: true, once: true });
+  ui.querySelector('.m-sheet-back').addEventListener('click', stop, { capture: true, once: true });
 }
 
 function openMissions() {
@@ -1896,6 +1959,9 @@ function openShop(tab) {
       } else sfx.click();
       if (tab === 'heroes') A.meta.hero = item.id;
       else A.meta.hat = item.id;
+      // Panda answers when he is picked, or when the lampshade goes on
+      if (tab === 'heroes' && item.id === 'panda') sayClip('me');
+      if (item.id === 'abatjour') sayClip('abat');
       persist();
       ui.querySelector('.m-sheet-back')?.remove();
       panel.remove();
@@ -1913,6 +1979,7 @@ const HAT_NAMES = {
   madras: { en: 'Madras', fr: 'Madras' },
   party: { en: 'Party', fr: 'Fête' },
   crown: { en: 'Crown', fr: 'Couronne' },
+  abatjour: { en: 'Lampshade', fr: 'Abat-jour' },
 };
 const hatName = (id) => HAT_NAMES[id]?.[locale()] || id;
 const cap = (s) => (s === 'eugenie' ? 'Eugénie' : s[0].toUpperCase() + s.slice(1));

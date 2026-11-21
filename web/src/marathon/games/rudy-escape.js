@@ -47,7 +47,7 @@ export default {
     en: 'Dawn: Rudy sneaks out to live in the CRAPA woods. Hold to run beside the Clio, let go to jump in the open door!',
     fr: 'À l’aube, Rudy s’évade pour vivre dans les bois du CRAPA. Reste appuyé pour courir à côté d’la Clio, lâche pour sauter par la portière !',
   },
-  winLine: { en: 'Free! Off to the CRAPA!', fr: 'Libre ! Direction eul’ CRAPA !' },
+  winLine: { en: '♪ Alcool is a drug ♪ Off to the CRAPA!', fr: '♪ Alcool is a drug ♪ Direction eul’ CRAPA !' },
   rival: ['babar', 'mamar'],
   rivalLine: { en: 'His mum was making pancakes…', fr: 'Chez sa mère, y’avait des crêpes…' },
   loseLine: { en: 'Hoho… busted.', fr: 'Hoho… y’est pris.' },

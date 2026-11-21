@@ -11,8 +11,8 @@ const REACTION = 0.22;
 // always late; a person gets plenty of warning (sneak: a 0.45 s "Hmm?" tell,
 // tipunch: the glass slides ~1 s before the zone,
 // coma: a steady beat, the head lifts and the step glows for the whole 0.62 s
-// pull before each bonk).
-const LAST_MOMENT_BOTS = ['sneak', 'tipunch', 'coma'];
+// pull before each bonk; rap-panda: you tap on a beat you can see coming).
+const LAST_MOMENT_BOTS = ['sneak', 'tipunch', 'coma', 'rap-panda'];
 const noSound = new Proxy({}, { get: () => () => {} });
 
 function seeded(seed) {

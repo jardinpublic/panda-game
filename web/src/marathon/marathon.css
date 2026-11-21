@@ -153,3 +153,18 @@ button { font-family: var(--font); cursor: pointer; border: 0; }
 .m-install-lead { font-size: 16px; font-weight: 600; margin: 6px 4px 8px; }
 .m-install-list { margin: 0 0 12px; padding-left: 4px; list-style: none; display: grid; gap: 6px; font-size: 15px; }
 .m-later { display: block; margin: 10px auto 0; color: var(--ink); background: rgba(30, 26, 51, 0.07); text-shadow: none; }
+
+/* The jukebox: Panda's rap, on a cassette */
+.m-rap { flex-basis: 100%; padding: 8px 12px; border: 0; border-radius: 16px; color: #ffe9b8; font: inherit; font-weight: 700; font-size: 15px; background: linear-gradient(135deg, #23202e 0%, #3d3550 100%); box-shadow: 0 4px 12px rgba(20, 10, 40, 0.3); }
+.m-rap:active { transform: scale(0.97); }
+.m-rap-sub { margin: 2px 0 12px; text-align: center; color: #6a6580; font-size: 14px; }
+.m-tape { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 18px 20px; border-radius: 12px; background: linear-gradient(160deg, #3d3550, #1f1c29); }
+.m-tape-label { flex: 1; padding: 8px 4px; border-radius: 4px; text-align: center; font-weight: 800; font-size: 15px; letter-spacing: 1px; color: #23202e; background: #ffe9b8; }
+.m-tape-reel { width: 42px; height: 42px; flex: none; border-radius: 50%; background: conic-gradient(#f4efe6 0 12%, #23202e 0 33%, #f4efe6 0 45%, #23202e 0 66%, #f4efe6 0 78%, #23202e 0); border: 5px solid #f4efe6; box-sizing: border-box; }
+.m-tape.on .m-tape-reel { animation: m-reel 1.6s linear infinite; }
+@keyframes m-reel { to { transform: rotate(360deg); } }
+.m-rap-bar { display: block; width: 100%; height: 12px; margin: 14px 0; padding: 0; border: 0; border-radius: 6px; overflow: hidden; background: #e4dccd; }
+.m-rap-fill { display: block; width: 0; height: 100%; background: linear-gradient(90deg, #ff5f6d, #ffb23e); }
+.m-rap-play { width: 100%; }
+.m-rap-get { display: block; margin-top: 10px; text-align: center; text-decoration: none; box-sizing: border-box; width: 100%; }
+@media (prefers-reduced-motion: reduce) { .m-tape.on .m-tape-reel { animation: none; } }

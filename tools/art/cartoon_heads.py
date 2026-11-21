@@ -646,6 +646,11 @@ def main():
         svg, boxes = render(p)
         with open(os.path.join(out_dir, f"{p['id']}.svg"), "w", encoding="utf-8") as fh:
             fh.write(svg)
+        # Writing on the head (Babar's ZUP): a second picture, letters turned round,
+        # which the game draws when the head is mirrored
+        if '<text ' in svg:
+            with open(os.path.join(out_dir, f"{p['id']}-mirror.svg"), "w", encoding="utf-8") as fh:
+                fh.write(svg.replace('<text ', '<text transform="translate(400 0) scale(-1 1)" '))
         if install:
             folder = os.path.join(root, "assets", "art", "characters", p["id"])
             os.makedirs(folder, exist_ok=True)

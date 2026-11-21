@@ -68,7 +68,7 @@ export default {
     en: 'Rudy is starving in the CRAPA woods. Pull back and let go to throw the food over the fence, right into his hands!',
     fr: 'Rudy crève la dalle dans les bois du CRAPA. Tire en arrière et lâche pour lancer la bouffe par-dessus la clôture, pile dans ses mains !',
   },
-  winLine: { en: 'Yum! I can last three more days!', fr: 'Miam ! J’tiens encore trois jours !' },
+  winLine: { en: '♪ Alcool is a drug ♪ Three more days!', fr: '♪ Alcool is a drug ♪ Encore trois jours !' },
   rival: ['mamar', 'babar'],
   rivalLine: { en: 'I’d have eaten that sandwich myself…', fr: 'Me, j’l’aurais mangé, eul’ sandwich…' },
   loseLine: { en: 'Hoho… Rudy will starve.', fr: 'Hoho… Rudy va crever d’faim.' },

@@ -23,6 +23,7 @@ export const HATS = [
   { id: 'flower', price: 50 },
   { id: 'citroen', price: 70 },
   { id: 'bakoua', price: 90 },
+  { id: 'abatjour', price: 120 },
   { id: 'madras', price: 140 },
   { id: 'party', price: 200 },
   { id: 'crown', price: 400 },

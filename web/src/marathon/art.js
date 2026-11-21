@@ -58,16 +58,23 @@ export const OUTFITS = {
 // ---- images ---------------------------------------------------------------------
 
 const heads = {};
+/** Heads with writing on them (Babar's ZUP cap), and their picture for when they are drawn mirrored. */
+const WRITTEN_ON = ['babar'];
+const mirrored = {};
 
 /** Loads every head picture (cast/<id>.svg). Resolves when all are decoded or failed. */
 export function loadHeads(base = 'cast/') {
   if (typeof Image === 'undefined') return Promise.resolve();
-  return Promise.all([...CAST_IDS, ...EXTRA_IDS].map((id) => new Promise((resolve) => {
+  const load = (file, store, id) => new Promise((resolve) => {
     const img = new Image();
-    img.onload = () => { heads[id] = img; resolve(); };
+    img.onload = () => { store[id] = img; resolve(); };
     img.onerror = () => resolve();
-    img.src = `${base}${id}.svg`;
-  })));
+    img.src = `${base}${file}.svg`;
+  });
+  return Promise.all([
+    ...[...CAST_IDS, ...EXTRA_IDS].map((id) => load(id, heads, id)),
+    ...WRITTEN_ON.map((id) => load(`${id}-mirror`, mirrored, id)),
+  ]);
 }
 
 export function headImage(id) {
@@ -220,6 +227,11 @@ export function madrasBand(c, x, y, w, h, scale = 0.5) {
  * A friend's caricature head centred on (x, y), h units tall (neck included).
  * opts: rot (radians), flip, squash (1 = none), hat id, alpha.
  */
+/** Would this drawing show a head's writing (Babar's ZUP) backwards? */
+export function showsBackwards(id, m) {
+  return WRITTEN_ON.includes(id) && !!m && m.a * m.d - m.b * m.c < 0;
+}
+
 export function head(c, id, x, y, h, { rot = 0, flip = false, squash = 1, hat = 'none', alpha = 1 } = {}) {
   const img = headImage(id);
   const w = h * (360 / 440);
@@ -230,7 +242,9 @@ export function head(c, id, x, y, h, { rot = 0, flip = false, squash = 1, hat = 
   c.scale(flip ? -1 : 1, squash);
   if (OUTFITS[id]?.afro) afro(c, h, OUTFITS[id].afro);
   if (img) {
-    c.drawImage(img, -w / 2, -h / 2, w, h);
+    // Mirrored: the picture whose letters are turned round, so they read properly
+    const pic = showsBackwards(id, c.getTransform?.()) ? mirrored[id] || img : img;
+    c.drawImage(pic, -w / 2, -h / 2, w, h);
   } else {
     ellipse(c, 0, -h * 0.05, w * 0.42, h * 0.4, OUTFITS[id]?.skin || '#f0c3a3');
     text(c, (id || '?')[0].toUpperCase(), 0, -h * 0.05, { size: h * 0.3, color: PAL.ink, shadow: false });
@@ -351,6 +365,42 @@ export function drawHat(c, hat, x, y, w) {
     }
   } else if (hat === 'flower') {
     hibiscus(c, -w * 0.3, w * 0.1, w * 0.22, 0.4);
+  } else if (hat === 'abatjour') {
+    // A pleated lampshade (Panda: "O font même des abat-jours !")
+    const top = -w * 0.62;
+    const base = w * 0.14;
+    c.fillStyle = '#2a2230';
+    c.fillRect(-w * 0.025, top - w * 0.12, w * 0.05, w * 0.14);
+    circle(c, 0, top - w * 0.13, w * 0.04, '#f2c14e');
+    const shade = () => {
+      c.beginPath();
+      c.moveTo(-w * 0.24, top);
+      c.lineTo(w * 0.24, top);
+      c.lineTo(w * 0.56, base);
+      c.quadraticCurveTo(0, base + w * 0.12, -w * 0.56, base);
+      c.closePath();
+    };
+    shade();
+    c.fillStyle = vgrad(c, top, base, ['#ffe9b8', '#f0b95e']);
+    c.fill();
+    c.save();
+    shade();
+    c.clip();
+    c.strokeStyle = 'rgba(150,90,30,0.28)';
+    c.lineWidth = Math.max(1, w * 0.012);
+    for (let i = -6; i <= 6; i++) {
+      c.beginPath();
+      c.moveTo((i / 6) * w * 0.24, top);
+      c.lineTo((i / 6) * w * 0.56, base + w * 0.1);
+      c.stroke();
+    }
+    c.restore();
+    c.strokeStyle = '#c8572a';
+    c.lineWidth = Math.max(1.5, w * 0.03);
+    c.beginPath();
+    c.moveTo(-w * 0.56, base);
+    c.quadraticCurveTo(0, base + w * 0.12, w * 0.56, base);
+    c.stroke();
   }
   c.restore();
 }

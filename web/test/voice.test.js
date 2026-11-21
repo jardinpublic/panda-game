@@ -74,6 +74,18 @@ describe('Hoho voice', () => {
     expect(clipFor('Don’t worry Cous, we’re working!')).toBe('bosse');
   });
 
+  it('plays Panda’s other recorded phrases', () => {
+    expect(clipFor('Hoho, l’Babar, ma voiture y’est pas un bar !')).toBe('bar');
+    expect(clipFor('Hoho, Babar, my car isn’t a bar!')).toBe('bar');
+    expect(clipFor('Hoho, o font même des abat-jours !')).toBe('abat');
+    expect(clipFor('♪ Alcool is a drug ♪')).toBe('alcool');
+    expect(clipFor('Zioum zioum sabre laser !')).toBe('zioum');
+    expect(clipFor("Hoho, y'est me !")).toBe('me');
+    expect(clipFor('Hoho, y’est lui !')).toBe('lui');
+    expect(clipFor("♪ J'vois des lascars au loin… y est me, y es te, y est l'Panda ! ♪")).toBe('hook');
+    expect(clipFor('Hoho, y’est mort')).toBe('hoho');
+  });
+
   it('has the recorded clips in the game files', () => {
     for (const url of Object.values(CLIPS).flat()) expect(existsSync(fileURLToPath(new URL('../public/' + url, import.meta.url)))).toBe(true);
   });

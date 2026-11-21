@@ -5,7 +5,10 @@
  * merguez est bien cuite là" (voices/panda/merguez-cuite.wav, Romain doing
  * Panda) for any line about the merguez being well cooked, in every game.
  * Mamar's own lines (voices/mamar/): the flaming hoop, the doggy walk and
- * "T'inquiète pas Cous, nous on bosse", in their marathon games.
+ * "T'inquiète pas Cous, nous on bosse", in their marathon games. Panda's other
+ * phrases (voices/panda/, cut from his recordings on their silences).
+ *
+ *   sayClip(name)      // plays a clip now, for gestures (a tap, a swat): no waiting
  *
  *   heard(text)        // call wherever a line is drawn or shown, even every frame:
  *                      // it plays once when the line appears, not while it stays
@@ -16,11 +19,23 @@
 
 /** Recorded clips by catchphrase; one is picked at random each time. */
 export const CLIPS = {
-  hoho: ['voices/panda/hoho-1.wav'],
+  hoho: ['hoho-1', 'hoho-2', 'hoho-3', 'hoho-4', 'hoho-5', 'hoho-6', 'hoho-7'].map((n) => `voices/panda/${n}.wav`),
   cuite: ['voices/panda/merguez-cuite.wav'],
   cerceau: ['voices/mamar/cerceau.wav'],
   toutou: ['voices/mamar/toutou.wav'],
   bosse: ['voices/mamar/bosse.wav'],
+  me: ['voices/panda/yest-me.wav'],
+  lui: ['voices/panda/yest-lui.wav'],
+  louis: ['voices/panda/pas-louis.wav'],
+  hook: ['voices/panda/hook.wav'],
+  zioum: ['voices/panda/zioum.wav'],
+  babine: ['voices/panda/babine.wav', 'voices/panda/babine-2.wav'],
+  abat: ['voices/panda/abat-jours.wav'],
+  bar: ['voices/panda/pas-un-bar.wav'],
+  alcool: ['voices/panda/alcool.wav'],
+  quoi1: ['voices/panda/quoi-1.wav'],
+  quoi2: ['voices/panda/quoi-2.wav'],
+  quoi3: ['voices/panda/quoi-3.wav'],
 };
 
 /** Whole lines recorded by the gang: the clip plays when a line like it shows (French or English). */
@@ -28,6 +43,14 @@ export const LINES = [
   { clip: 'cerceau', test: /cerceau en feu|flaming hoop/i },
   { clip: 'toutou', test: /allez toutou|come on,? doggy/i },
   { clip: 'bosse', test: /nous on bosse|we['’]re working/i },
+  { clip: 'hook', test: /y['’ ]est me, y['’ ]es(t)? (pas )?te/i },
+  { clip: 'louis', test: /y['’ ]est pas louis|it['’]s not louis/i },
+  { clip: 'bar', test: /y['’]est pas un bar|isn['’]t a bar/i },
+  { clip: 'abat', test: /abat-jours?|lampshades/i },
+  { clip: 'alcool', test: /alcool is a drug/i },
+  { clip: 'zioum', test: /zioum/i },
+  { clip: 'lui', test: /y['’ ]est lui(?![\p{L}])|it['’]s him(?![\p{L}])/iu },
+  { clip: 'me', test: /y['’ ]est me(?![\p{L}])|it['’]s me(?![\p{L}])/iu },
 ];
 
 /** Does this line say the merguez is well cooked ("bien cuite" / "well done")? */
@@ -63,6 +86,10 @@ export function createVoice({ play, now = () => performance.now() / 1000, gap = 
     },
     get muted() {
       return muted;
+    },
+    /** A clip was just played by hand: the line showing with it stays silent. */
+    said() {
+      last = now();
     },
     heard(text) {
       const clip = clipFor(text);
@@ -126,6 +153,9 @@ function load(url) {
   return loading.get(url);
 }
 
+/** What each clip is playing right now, so a repeated gesture cuts the last one. */
+const playing = new Map();
+
 function playClip(name) {
   const list = CLIPS[name];
   const ac = context();
@@ -141,6 +171,12 @@ function playClip(name) {
     g.gain.value = 0.95;
     src.connect(g);
     g.connect(ac.destination);
+    try {
+      playing.get(name)?.stop();
+    } catch {
+      // Already over.
+    }
+    playing.set(name, src);
     src.start();
   });
 }
@@ -149,6 +185,12 @@ const voice = createVoice({ play: playClip });
 
 export const heard = (text) => voice.heard(text);
 export const setVoiceMuted = (v) => voice.setMuted(v);
+/** Plays a clip at once (a tap, a swat), whatever was said just before. */
+export const sayClip = (name) => {
+  if (voice.muted) return;
+  voice.said();
+  playClip(name);
+};
 
 // Wake the audio on the first gesture and load the clips, so the first Hoho is on time
 if (typeof window !== 'undefined') {
